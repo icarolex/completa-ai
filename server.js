@@ -164,8 +164,18 @@ function comecarPartida(sala){
   }
   sala.jogadores.forEach(j=>j.pontos=0);
   sala.rodada = 0;
-  const pool = FRASES.filter(f=> sala.adulto || !f.a);
-  sala.baralho = embaralhar(pool);
+  if (sala.adulto) {
+    // Sala +18 foca nas frases +18: 3 adultas para cada 1 liberada.
+    const adultas = embaralhar(FRASES.filter(f=>f.a));
+    const livres = embaralhar(FRASES.filter(f=>!f.a));
+    sala.baralho = [];
+    while (adultas.length || livres.length) {
+      for (let i=0;i<3 && adultas.length;i++) sala.baralho.push(adultas.pop());
+      if (livres.length) sala.baralho.push(livres.pop());
+    }
+  } else {
+    sala.baralho = embaralhar(FRASES.filter(f=>!f.a));
+  }
   iniciarRodada(sala);
 }
 
