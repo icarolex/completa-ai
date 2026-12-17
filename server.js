@@ -313,7 +313,7 @@ const servidor = http.createServer(async (req,res)=>{
       res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'}); return res.end('Não encontrado');
     }
     res.writeHead(200,{'Content-Type':TIPOS[path.extname(caminho)]||'application/octet-stream',
-      'Cache-Control': arquivo==='/index.html'?'no-cache':'public, max-age=86400'});
+      'Cache-Control':'no-cache'});
     fs.createReadStream(caminho).pipe(res);
   } catch(e){ console.error(e); json(res,500,{erro:'Erro interno.'}); }
 });
