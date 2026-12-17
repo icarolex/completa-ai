@@ -88,7 +88,7 @@ function telaInicio(){
   app.innerHTML = `${logo()}${blocoErro()}
     <button class="btn rosa" id="ir-criar">💬 CRIAR SALA</button>
     <button class="btn azul" id="ir-entrar">+ ENTRAR COM CÓDIGO</button>
-    <button class="btn amarelo" id="ir-como">? COMO JOGAR</button>
+    <button class="btn amarelo" id="ir-como">COMO JOGAR ?</button>
     <div class="credito">um jogo de <b>@icarolex</b></div>`;
   document.getElementById('ir-criar').onclick=()=>{telaAtual='criar';desenhar(true);};
   document.getElementById('ir-entrar').onclick=()=>{telaAtual='entrar';desenhar(true);};
