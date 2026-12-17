@@ -25,7 +25,7 @@ function estadoPublico(sala, jogadorId){
   const agora = Date.now();
   const base = {
     codigo: sala.codigo, fase: sala.fase, rodada: sala.rodada, totalRodadas: sala.totalRodadas,
-    adulto: sala.adulto, tempoEscrita: sala.tempoEscrita, anfitriaoId: sala.anfitriaoId, duelo: !!sala.duelo,
+    adulto: sala.adulto, modo: sala.modo, tempoEscrita: sala.tempoEscrita, anfitriaoId: sala.anfitriaoId, duelo: !!sala.duelo,
     restanteMs: sala.prazo ? Math.max(0, sala.prazo-agora) : null,
     jogadores: sala.jogadores.map(j=>({id:j.id, apelido:j.apelido, avatar:j.avatar, pontos:j.pontos,
       robo:!!j.robo, conectado: j.robo || j.conexoes>0,
@@ -164,9 +164,12 @@ function comecarPartida(sala){
   }
   sala.jogadores.forEach(j=>j.pontos=0);
   sala.rodada = 0;
-  if (sala.adulto) {
-    // Sala +18 foca nas frases +18: 3 adultas para cada 1 liberada.
-    const adultas = embaralhar(FRASES.filter(f=>f.a));
+  if (sala.modo==='picante') {
+    // 🔥 PICANTE: só as frases picantes.
+    sala.baralho = embaralhar(FRASES.filter(f=>f.p));
+  } else if (sala.adulto) {
+    // Sala +18 foca nas frases +18 (sem as picantes): 3 adultas para cada 1 liberada.
+    const adultas = embaralhar(FRASES.filter(f=>f.a && !f.p));
     const livres = embaralhar(FRASES.filter(f=>!f.a));
     sala.baralho = [];
     while (adultas.length || livres.length) {
@@ -206,9 +209,10 @@ const servidor = http.createServer(async (req,res)=>{
     if (rota==='/api/criar' && req.method==='POST') {
       const b = await lerCorpo(req);
       const apelido = limpar(b.apelido,16); if(!apelido) return json(res,400,{erro:'Escolha um apelido.'});
+      const modo = ['menor','adulto','picante'].includes(b.modo) ? b.modo : (b.adulto?'adulto':'menor');
       const sala = { codigo:novoCodigo(), fase:'lobby', rodada:0,
         totalRodadas: b.rodadas===4?4:8, tempoEscrita: b.tempo===30?30:60,
-        adulto: !!b.adulto, jogadores:[], respostas:{}, votos:{}, ordemVotacao:[],
+        modo, adulto: modo!=='menor', jogadores:[], respostas:{}, votos:{}, ordemVotacao:[],
         fraseAtual:null, baralho:[], ultimoResultado:null, timer:null, prazo:null,
         ultimaAtividade:Date.now() };
       const jogador = { id:id(), token:id(), apelido,

@@ -4,20 +4,24 @@ const assert = require('assert');
 
 
 // banco de frases e inteligência do robô/DEU BRANCO!
-const { FRASES, SOCORRO_CATEGORIAS, categoriaDaFrase, continuacaoPara } = require('../frases');
-assert.strictEqual(FRASES.length, 300, 'total de frases');
+const { FRASES, SOCORRO_CATEGORIAS, SOCORRO_PICANTE, categoriaDaFrase, continuacaoPara } = require('../frases');
+assert.strictEqual(FRASES.length, 400, 'total de frases');
 assert.strictEqual(FRASES.filter(f=>!f.a).length, 220, 'frases livres');
-assert.strictEqual(FRASES.filter(f=>f.a).length, 80, 'frases +18');
-assert.strictEqual(new Set(FRASES.map(f=>f.t.toLowerCase())).size, 300, 'sem frases duplicadas');
+assert.strictEqual(FRASES.filter(f=>f.a&&!f.p).length, 80, 'frases +18 (sem picantes)');
+assert.strictEqual(FRASES.filter(f=>f.p).length, 100, 'frases picantes');
+assert(FRASES.filter(f=>f.p).every(f=>f.a), 'picante também é +18');
+assert.strictEqual(new Set(FRASES.map(f=>f.t.toLowerCase())).size, 400, 'sem frases duplicadas');
 for (const f of FRASES) {
   const cat = categoriaDaFrase(f);
   assert(SOCORRO_CATEGORIAS[cat] && SOCORRO_CATEGORIAS[cat].length >= 4, `categoria sem continuações: ${cat} (${f.t})`);
-  assert(SOCORRO_CATEGORIAS[cat].includes(continuacaoPara(f)), `continuação fora da categoria: ${f.t}`);
+  const banco = f.p ? SOCORRO_PICANTE[cat] : SOCORRO_CATEGORIAS[cat];
+  assert(banco && banco.length >= 3, `categoria sem continuações: ${cat} (${f.t})`);
+  assert(banco.includes(continuacaoPara(f)), `continuação fora da categoria: ${f.t}`);
 }
 assert.strictEqual(categoriaDaFrase({t:'O pior nome para um cachorro é...'}), 'nome');
 assert.strictEqual(categoriaDaFrase({t:'Fui demitido porque no primeiro dia eu...'}), 'eu');
 assert.strictEqual(categoriaDaFrase({t:'Minha avó esconde na bolsa dela...'}), 'coisa');
-console.log('— banco de frases (300) e continuações por categoria OK');
+console.log('— banco de frases (400, sendo 100 picantes) e continuações por categoria OK');
 
 const PORT = 34567;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -159,6 +163,34 @@ async function partidaSolo(){
   console.log('  pódio solo:', p.ranking.map(j=>`${j.apelido} ${j.pontos}`).join(' · '));
 }
 
+async function partidaPicante(){
+  console.log('— modo 🔥 PICANTE (1 humano + 2 robôs, só frases picantes)');
+  const picantes = new Set(FRASES.filter(f=>f.p).map(f=>f.t));
+  const host = await post('/api/criar',{apelido:'Alex',avatar:'raposa',rodadas:4,tempo:30,modo:'picante'});
+  await conectar(host);
+  const lobby = await estado(host);
+  assert.strictEqual(lobby.modo,'picante','estado mostra modo picante');
+  await acao(host,'robo'); await acao(host,'robo');
+  await acao(host,'iniciar');
+  for(let rodada=1; rodada<=4; rodada++){
+    const e = await esperarFase(host,'escrever');
+    assert.strictEqual(e.modo,'picante');
+    assert(picantes.has(e.frase), `frase fora do banco picante: ${e.frase}`);
+    if(rodada===1){ const b=await acao(host,'branco');
+      const fraseObj = FRASES.find(f=>f.t===e.frase);
+      assert(SOCORRO_PICANTE[categoriaDaFrase(fraseObj)].includes(b.texto),'DEU BRANCO picante combina'); }
+    await acao(host,'resposta',{texto:`...resposta quente ${rodada}`,socorro:false});
+    const v = await esperarFase(host,'votar');
+    assert.strictEqual(v.respostas.length,3,'robôs respondem no picante');
+    await acao(host,'voto',{alvo:v.respostas.find(r=>!r.sua).id});
+    await esperarFase(host,'revelar');
+    await acao(host,'proxima');
+  }
+  const p = await esperarFase(host,'podio');
+  assert.strictEqual(p.ranking.length,3);
+  console.log('  pódio picante:', p.ranking.map(j=>`${j.apelido} ${j.pontos}`).join(' · '));
+}
+
 async function main(){
   const servidor = spawn('node',['server.js'],{cwd:__dirname+'/..',
     env:{...process.env,PORT:String(PORT),BOT_MS:'150'},stdio:'pipe'});
@@ -173,6 +205,7 @@ async function main(){
     await partidaNormal();
     await partidaDuelo();
     await partidaSolo();
+    await partidaPicante();
     console.log('\n✅ TODOS OS TESTES PASSARAM');
   } finally { servidor.kill(); }
 }

@@ -3,7 +3,7 @@ const app = document.getElementById('app');
 const AVATARES = ['raposa','coruja','robo','gato','sapo','panda','unicornio','cachorro'];
 let sessao = JSON.parse(localStorage.getItem('completa-ai') || 'null');
 let estado = null, fonte = null, erro = '';
-let escolha = { apelido:'', avatar:'raposa', rodadas:8, tempo:60, adulto:false, codigo:'' };
+let escolha = { apelido:'', avatar:'raposa', rodadas:8, tempo:60, modo:'menor', codigo:'' };
 let telaAtual = '', rascunho = '', usouBranco = false, votoSel = null, palpiteSel = null;
 let prazoLocal = null, relogioTimer = null;
 
@@ -75,7 +75,6 @@ function ligarOpcoes(){
     grupo.querySelectorAll('button').forEach(b=>b.onclick=()=>{
       const nome=grupo.dataset.opcoes; let v=b.dataset.valor;
       if(nome==='rodadas'||nome==='tempo') v=Number(v);
-      if(nome==='adulto') v=(v==='true');
       escolha[nome]=v;
       grupo.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));
     });
@@ -104,6 +103,7 @@ function telaComo(){
     <li>Cada voto vale <b>100 pontos</b>. Se todo mundo votar na mesma, tem <b>bônus de unanimidade</b>. A última rodada vale <b>o dobro</b>!</li>
     <li>Deu branco? Aperte <b>DEU BRANCO!</b> e receba uma continuação de socorro (vale metade).</li>
     <li><b>Modo Duelo (2 jogadores):</b> 2 robôs infiltrados entram na rodada. Além de votar, tente adivinhar qual resposta é do seu parceiro: acertou, <b>+50</b>!</li>
+    <li><b>🔥 PICANTE:</b> modo só para adultos, só com frases bem quentes.</li>
     <li>No fim, o maior pontuador vira o <b>Campeão do Absurdo</b> 🏆</li>
   </ol></div>
   <button class="btn rosa" id="voltar">VOLTAR</button>`;
@@ -117,7 +117,7 @@ function telaCriar(){
     <label>Escolha seu avatar</label>${seletorAvatar()}
     <label>Rodadas</label>${opcoes('rodadas',[[4,'4 rodadas'],[8,'8 rodadas']],escolha.rodadas)}
     <label>Tempo para escrever</label>${opcoes('tempo',[[30,'30 segundos'],[60,'60 segundos']],escolha.tempo)}
-    <label>Idade da sala</label>${opcoes('adulto',[[false,'Menor de idade'],[true,'+18 liberado']],escolha.adulto)}
+    <label>Idade da sala</label>${opcoes('modo',[['menor','Menor de idade'],['adulto','+18 liberado'],['picante','🔥 PICANTE']],escolha.modo)}
   </div>
   <button class="btn rosa" id="criar">CRIAR SALA</button>
   <button class="btn roxo" id="voltar">Voltar</button>`;
@@ -157,7 +157,7 @@ function telaEntrar(){
 
 function topo(){
   const e=estado;
-  return `<div class="topo"><span class="sala">Sala ${esc(e.codigo)}${e.adulto?' · +18':''}${e.duelo?' · DUELO':''}</span>
+  return `<div class="topo"><span class="sala">Sala ${esc(e.codigo)}${e.modo==='picante'?' · 🔥 PICANTE':e.adulto?' · +18':''}${e.duelo?' · DUELO':''}</span>
     <span>${e.fase==='lobby'?'Aguardando':`Rodada ${e.rodada}/${e.totalRodadas}`}</span></div>${blocoErro()}`;
 }
 function listaJogadores(mostrarPontos){
@@ -188,7 +188,7 @@ function telaLobby(){
     <p class="aviso">Compartilhe o código ou o QR Code:</p>
     <div class="codigo">${esc(e.codigo)}</div>
     <img class="qr" src="/api/qr?codigo=${esc(e.codigo)}" alt="QR Code para entrar na sala">
-    <p class="aviso">${e.jogadores.length}/8 jogadores · ${e.totalRodadas} rodadas · ${e.tempoEscrita}s para escrever${e.adulto?' · +18':' · filtrado'}</p>
+    <p class="aviso">${e.jogadores.length}/8 jogadores · ${e.totalRodadas} rodadas · ${e.tempoEscrita}s para escrever${e.modo==='picante'?' · 🔥 PICANTE':e.adulto?' · +18':' · filtrado'}</p>
     ${listaJogadores(false)}
     ${souAnfitriao?`
       <button class="btn azul" id="robo" ${e.jogadores.length>=8?'disabled':''}>🤖 ADICIONAR ROBÔ (testar sozinho)</button>
