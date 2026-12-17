@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const QRCode = require('qrcode');
-const { FRASES, SOCORRO } = require('./frases');
+const { FRASES, continuacaoPara } = require('./frases');
 
 const PORT = process.env.PORT || 3000;
 const AVATARES = ['raposa','coruja','robo','gato','sapo','panda','unicornio','cachorro'];
@@ -32,7 +32,7 @@ function estadoPublico(sala, jogadorId){
       respondeu: !!sala.respostas[j.id], votou: !!sala.votos[j.id]})),
     voce: jogadorId,
   };
-  if (sala.fase==='escrever' || sala.fase==='votar' || sala.fase==='revelar') base.frase = sala.fraseAtual;
+  if (sala.fase==='escrever' || sala.fase==='votar' || sala.fase==='revelar') base.frase = sala.fraseAtual ? sala.fraseAtual.t : null;
   if (sala.fase==='votar') base.respostas = sala.ordemVotacao.map(rid=>{
     const r=sala.respostas[rid]; return {id:rid, texto:r.texto, sua: rid===jogadorId};
   });
@@ -69,7 +69,7 @@ function iniciarRodada(sala){
   for (const j of sala.jogadores.filter(j=>j.robo)) {
     setTimeout(()=>{
       if (sala.fase!=='escrever' || sala.respostas[j.id]) return;
-      sala.respostas[j.id] = { texto: SOCORRO[Math.floor(Math.random()*SOCORRO.length)], socorro:false };
+      sala.respostas[j.id] = { texto: continuacaoPara(sala.fraseAtual, new Set(Object.values(sala.respostas).map(r=>r.texto))), socorro:false };
       transmitir(sala); talvezFecharEscrita(sala);
     }, (Number(process.env.BOT_MS)||1500) + Math.random()*((Number(process.env.BOT_MS)||6000)));
   }
@@ -164,7 +164,7 @@ function comecarPartida(sala){
   }
   sala.jogadores.forEach(j=>j.pontos=0);
   sala.rodada = 0;
-  const pool = FRASES.filter(f=> sala.adulto || !f.a).map(f=>f.t);
+  const pool = FRASES.filter(f=> sala.adulto || !f.a);
   sala.baralho = embaralhar(pool);
   iniciarRodada(sala);
 }
@@ -270,7 +270,7 @@ const servidor = http.createServer(async (req,res)=>{
         }
         case 'branco': {
           if(sala.fase!=='escrever') return json(res,409,{erro:'Fora da hora.'});
-          return json(res,200,{texto:SOCORRO[Math.floor(Math.random()*SOCORRO.length)]});
+          return json(res,200,{texto:continuacaoPara(sala.fraseAtual, new Set(Object.values(sala.respostas).map(r=>r.texto)))});
         }
         case 'resposta': {
           if(sala.fase!=='escrever') return json(res,409,{erro:'O tempo acabou.'});

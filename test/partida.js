@@ -2,6 +2,23 @@
 const { spawn } = require('child_process');
 const assert = require('assert');
 
+
+// banco de frases e inteligência do robô/DEU BRANCO!
+const { FRASES, SOCORRO_CATEGORIAS, categoriaDaFrase, continuacaoPara } = require('../frases');
+assert.strictEqual(FRASES.length, 300, 'total de frases');
+assert.strictEqual(FRASES.filter(f=>!f.a).length, 220, 'frases livres');
+assert.strictEqual(FRASES.filter(f=>f.a).length, 80, 'frases +18');
+assert.strictEqual(new Set(FRASES.map(f=>f.t.toLowerCase())).size, 300, 'sem frases duplicadas');
+for (const f of FRASES) {
+  const cat = categoriaDaFrase(f);
+  assert(SOCORRO_CATEGORIAS[cat] && SOCORRO_CATEGORIAS[cat].length >= 4, `categoria sem continuações: ${cat} (${f.t})`);
+  assert(SOCORRO_CATEGORIAS[cat].includes(continuacaoPara(f)), `continuação fora da categoria: ${f.t}`);
+}
+assert.strictEqual(categoriaDaFrase({t:'O pior nome para um cachorro é...'}), 'nome');
+assert.strictEqual(categoriaDaFrase({t:'Fui demitido porque no primeiro dia eu...'}), 'eu');
+assert.strictEqual(categoriaDaFrase({t:'Minha avó esconde na bolsa dela...'}), 'coisa');
+console.log('— banco de frases (300) e continuações por categoria OK');
+
 const PORT = 34567;
 const BASE = `http://127.0.0.1:${PORT}`;
 const dormir = ms => new Promise(r=>setTimeout(r,ms));
