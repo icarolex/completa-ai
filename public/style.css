@@ -1,0 +1,79 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;color:#fff;
+ background:radial-gradient(120% 90% at 50% 0%,#8b1ee8 0%,#6a00c9 45%,#4b0091 100%);min-height:100dvh}
+#app{max-width:520px;margin:0 auto;padding:18px 16px 40px;position:relative;z-index:1}
+#confetes{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.confete{position:absolute;top:-20px;border-radius:3px;opacity:.85;animation:cair linear infinite}
+@keyframes cair{to{transform:translateY(110vh) rotate(720deg)}}
+.logo{text-align:center;font-size:clamp(44px,13vw,68px);font-weight:900;line-height:.95;margin:14px 0 4px;
+ color:#ffd400;text-shadow:0 3px 0 #b3008f,0 6px 0 rgba(0,0,0,.25);letter-spacing:-1px}
+.subtitulo{text-align:center;opacity:.92;margin:0 0 22px;font-weight:600}
+.btn{display:block;width:100%;border:0;cursor:pointer;color:#fff;font-weight:900;font-size:21px;
+ padding:18px 14px;border-radius:20px;margin:12px 0;box-shadow:0 6px 0 rgba(0,0,0,.28);transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.rosa{background:linear-gradient(180deg,#ff4d94,#e60073)}
+.azul{background:linear-gradient(180deg,#29b6ff,#0077e6)}
+.amarelo{background:linear-gradient(180deg,#ffd400,#ff9d00);color:#5b2d00}
+.roxo{background:rgba(255,255,255,.16);box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.cartao{background:#fff;color:#241033;border-radius:24px;padding:20px;margin:14px 0;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+label{display:block;font-weight:800;margin:14px 0 6px;color:#4b0091}
+input[type=text]{width:100%;font-size:19px;padding:14px;border:3px solid #d9c2f5;border-radius:16px;outline:none}
+input[type=text]:focus{border-color:#e60073}
+.avatares{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
+.avatares button{border:4px solid transparent;background:none;padding:0;border-radius:50%;cursor:pointer}
+.avatares img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;display:block}
+.avatares button.sel{border-color:#e60073;transform:scale(1.06)}
+.opcoes{display:flex;gap:10px}
+.opcoes button{flex:1;padding:13px 6px;border-radius:16px;border:3px solid #d9c2f5;background:#fff;
+ font-weight:900;font-size:16px;color:#4b0091;cursor:pointer}
+.opcoes button.sel{background:#6a00c9;color:#fff;border-color:#6a00c9}
+.codigo{font-size:52px;font-weight:900;letter-spacing:10px;text-align:center;color:#ffd400;
+ text-shadow:0 3px 0 rgba(0,0,0,.3);margin:6px 0}
+.qr{display:block;margin:10px auto;width:220px;height:220px;background:#fff;border-radius:18px;padding:8px}
+.jogadores{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.jogador{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border-radius:16px;padding:9px 12px;font-weight:800}
+.jogador img{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.jogador .pts{margin-left:auto;color:#ffd400}
+.jogador.off{opacity:.45}
+.frase{font-size:clamp(24px,7vw,32px);font-weight:900;text-align:center;line-height:1.25}
+.faixa{background:#e60073;color:#fff;font-weight:900;text-align:center;border-radius:14px;padding:9px;
+ letter-spacing:2px;margin:-6px -6px 14px}
+.pontos{text-align:center;font-size:34px;letter-spacing:8px}
+.pontos b:nth-child(1){color:#ff2e88}.pontos b:nth-child(2){color:#ffb300}.pontos b:nth-child(3){color:#0091ff}
+.relogio{text-align:center;font-size:30px;font-weight:900;color:#ffd400;margin:8px 0}
+.barra{height:12px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin-bottom:12px}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,#ffd400,#ff2e88);transition:width .3s linear}
+textarea{width:100%;font-size:20px;padding:16px;border:3px solid #d9c2f5;border-radius:18px;min-height:110px;
+ font-family:inherit;resize:none;outline:none}
+textarea:focus{border-color:#e60073}
+.contador{text-align:right;opacity:.65;font-weight:700;margin-top:4px}
+.resposta{width:100%;text-align:left;background:#fff;color:#241033;border:4px solid transparent;
+ border-radius:20px;padding:18px;font-size:19px;font-weight:700;margin:10px 0;cursor:pointer;
+ display:flex;align-items:center;gap:12px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.resposta .coracao{margin-left:auto;font-size:30px;color:#ffb3d1;flex:none}
+.resposta.sel{border-color:#ffd400;background:#fff7d6}
+.resposta.sel .coracao{color:#ff2e88}
+.resposta:disabled{opacity:.75;cursor:default}
+.sua{font-size:13px;background:#6a00c9;color:#fff;border-radius:99px;padding:3px 10px;font-weight:900}
+.resultado{display:flex;gap:12px;align-items:center}
+.resultado img{width:54px;height:54px;border-radius:50%;object-fit:cover;flex:none}
+.resultado .txt{font-weight:800;font-size:18px}
+.resultado .meta{opacity:.75;font-size:14px;font-weight:600}
+.resultado .ganhou{margin-left:auto;text-align:right;font-weight:900;color:#e60073;white-space:nowrap}
+.podio{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:26px 0 8px}
+.lugar{text-align:center;flex:1}
+.lugar img{width:74px;height:74px;border-radius:50%;object-fit:cover;border:4px solid #ffd400}
+.lugar .base{background:linear-gradient(180deg,#ffd400,#ff9d00);color:#5b2d00;font-weight:900;
+ border-radius:14px 14px 0 0;padding:10px 4px;margin-top:8px;font-size:22px}
+.lugar.p1 .base{height:110px}.lugar.p2 .base{height:80px}.lugar.p3 .base{height:60px}
+.trofeu{text-align:center;font-size:64px}
+.campeao{text-align:center;font-size:30px;font-weight:900;color:#ffd400;margin:4px 0 16px}
+.erro{background:#ff2e55;color:#fff;font-weight:800;border-radius:16px;padding:13px 16px;margin:12px 0;text-align:center}
+.aviso{text-align:center;opacity:.92;font-weight:700;margin:12px 0}
+.topo{display:flex;justify-content:space-between;align-items:center;font-weight:900}
+.topo .sala{background:rgba(255,255,255,.16);border-radius:99px;padding:6px 14px}
+.como{line-height:1.55;font-weight:600}
+.como li{margin:8px 0}
+.credito{margin-top:18px;text-align:center;color:#fff;opacity:.85;font-size:15px;letter-spacing:.5px}
+.credito b{color:#ffd23f}

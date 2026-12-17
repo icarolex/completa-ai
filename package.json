@@ -1,0 +1,12 @@
+{
+  "name": "completa-ai",
+  "version": "1.0.0",
+  "description": "Completa Aí! — jogo de festa online: complete a frase do jeito mais absurdo e vote na melhor.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/partida.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": { "qrcode": "^1.5.4" }
+}
