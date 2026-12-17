@@ -77,3 +77,9 @@ textarea:focus{border-color:#e60073}
 .como li{margin:8px 0}
 .credito{margin-top:18px;text-align:center;color:#fff;opacity:.85;font-size:15px;letter-spacing:.5px}
 .credito b{color:#ffd23f}
+.resposta{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.btn-acao{flex:none;width:58px;height:58px;border-radius:50%;border:3px solid #e5d9f2;background:#f6f0ff;font-size:28px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn-voto{color:#ffb3d1}
+.btn-voto.ativo{background:#ff2e88;border-color:#ff2e88;color:#fff;transform:scale(1.08)}
+.btn-palpite{background:#eef7ff}
+.btn-palpite.ativo{background:#29b6ff;border-color:#29b6ff;transform:scale(1.08)}

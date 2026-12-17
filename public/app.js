@@ -253,9 +253,8 @@ function telaVotar(){
     ${e.respostas.map(r=>`
       <div class="resposta ${votoSel===r.id?'sel':''}" data-resposta="${r.id}">
         <span>${esc(r.texto)} ${r.sua?'<span class="sua">SUA</span>':''}</span>
-        ${!r.sua?`<span class="coracao" data-voto="${r.id}" title="Votar">♥</span>`:''}
-        ${e.duelo&&!r.sua?`<span class="coracao" data-palpite="${r.id}" title="Acho que é do parceiro"
-          style="color:${palpiteSel===r.id?'#29b6ff':'#b3e0ff'}">🔎</span>`:''}
+        ${!r.sua?`<button type="button" class="btn-acao btn-voto ${votoSel===r.id?'ativo':''}" data-voto="${r.id}" aria-label="Votar nesta resposta">♥</button>`:''}
+        ${e.duelo&&!r.sua?`<button type="button" class="btn-acao btn-palpite ${palpiteSel===r.id?'ativo':''}" data-palpite="${r.id}" aria-label="Acho que é do parceiro">🔎</button>`:''}
       </div>`).join('')}
     <button class="btn rosa" id="confirmar" ${votoSel&&(!e.duelo||palpiteSel)?'':'disabled'}>
       ${e.duelo?'CONFIRMAR VOTO E PALPITE':'CONFIRMAR VOTO'}</button>`;
@@ -264,9 +263,6 @@ function telaVotar(){
     votoSel=el.dataset.voto; desenhar(true); });
   document.querySelectorAll('[data-palpite]').forEach(el=>el.onclick=ev=>{
     ev.stopPropagation(); palpiteSel=el.dataset.palpite; desenhar(true); });
-  if(!e.duelo) document.querySelectorAll('[data-resposta]').forEach(el=>el.onclick=()=>{
-    const r=e.respostas.find(x=>x.id===el.dataset.resposta);
-    if(r && !r.sua){ votoSel=r.id; desenhar(true); } });
   document.getElementById('confirmar').onclick=async ev=>{
     ev.target.disabled=true;
     try{ await acao('voto',{alvo:votoSel,palpite:palpiteSel}); }
